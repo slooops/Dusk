@@ -1,12 +1,12 @@
 #!/bin/bash
-# Build Dusk.app — self-contained, ad-hoc signed. Needs only the Xcode Command Line Tools.
+# Build Dusk.app — self-contained, ad-hoc signed. Needs the Xcode Command Line Tools (full Xcode for the icon).
 # Runtime dependency: m1ddc (brew install m1ddc).
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$DIR"
 
-APP="Dusk.app"
+APP="build.noindex/Dusk.app"   # .noindex keeps this copy out of Spotlight, so only the installed one shows up
 BUNDLE_ID="com.jasloop.dusk"
 VERSION="1.0"
 MIN_MACOS="13.0"
@@ -16,6 +16,22 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -target "$(uname -m)-apple-macos${MIN_MACOS}" -o "$APP/Contents/MacOS/Dusk" Dusk.swift \
   -framework AppKit -framework CoreLocation -framework ServiceManagement
+
+# --- App icon: compile Dusk.icon (Icon Composer) — needs full Xcode, skipped otherwise ---
+ICON_KEY=""
+if xcrun --find actool >/dev/null 2>&1; then
+  echo "Building app icon..."
+  xcrun actool "$DIR/Dusk.icon" --compile "$DIR/$APP/Contents/Resources" --platform macosx \
+    --minimum-deployment-target "$MIN_MACOS" --app-icon Dusk \
+    --output-partial-info-plist "$(mktemp)" >/dev/null
+  ICON_KEY="    <key>CFBundleIconFile</key>
+    <string>Dusk</string>
+    <key>CFBundleIconName</key>
+    <string>Dusk</string>
+"
+else
+  echo "Skipping app icon (full Xcode not installed)"
+fi
 
 echo "Writing Info.plist..."
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -47,7 +63,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <string>Dusk uses your approximate location to work out today's sunrise and sunset.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Dusk uses your approximate location to work out today's sunrise and sunset.</string>
-</dict>
+${ICON_KEY}</dict>
 </plist>
 PLIST
 
@@ -58,4 +74,4 @@ codesign --verify --strict "$APP" && echo "  signature valid"
 
 echo ""
 echo "Built $APP"
-echo "To install:  cp -R $APP /Applications/"
+echo "To install:  rm -rf /Applications/Dusk.app && cp -R $APP /Applications/"

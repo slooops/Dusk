@@ -2,6 +2,10 @@
 
 A tiny macOS menu bar app that dims your external monitor after sunset. No Electron — just a single Swift file.
 
+<p align="center">
+  <img width="128" alt="Dusk icon" src="AppIcon.png">
+</p>
+
 ## Features
 
 - **Sunset schedule** — one brightness by day, another after dark, timed to your local sunrise and sunset
@@ -20,7 +24,7 @@ brew install m1ddc
 git clone https://github.com/slooops/Dusk.git
 cd Dusk
 ./build.sh
-cp -R Dusk.app /Applications/
+cp -R build.noindex/Dusk.app /Applications/
 ```
 
 On first launch, allow location access so Dusk can work out sunrise and sunset. Without it, Dusk assumes 7 AM and 7 PM.
@@ -52,7 +56,7 @@ macOS Night Shift already applies to external displays, so Dusk doesn't touch co
 
 ## Building
 
-Just run `./build.sh`. It compiles a single Swift file with `swiftc` — no Xcode project needed.
+Just run `./build.sh`. It compiles a single Swift file with `swiftc` — no Xcode project needed. The app icon is an Icon Composer file (`Dusk.icon`) and is only built in when full Xcode is installed.
 
 ## License
 

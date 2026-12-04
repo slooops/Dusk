@@ -1,6 +1,5 @@
 # Build artifacts
-Dusk
-Dusk.app/
+build.noindex/
 *.o
 *.d
 
