@@ -1,0 +1,8 @@
+# Build artifacts
+Dusk
+Dusk.app/
+*.o
+*.d
+
+# macOS
+.DS_Store
