@@ -13,6 +13,7 @@ IDENTITY="Developer ID Application: Jacob Sloop (B928V37KFD)"
 
 # The hardened runtime (required for notarization) blocks location access without the entitlement.
 echo "Signing (Developer ID)..."
+codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP/Contents/Helpers/m1ddc"
 codesign --force --options runtime --timestamp --entitlements Dusk.entitlements --sign "$IDENTITY" "$APP"
 codesign --verify --strict "$APP"
 

@@ -4,7 +4,7 @@ import ServiceManagement
 
 // MARK: - Dusk Menu Bar App
 // Sets external monitor brightness over DDC/CI: one level by day, another after sunset.
-// DDC writes go through m1ddc (brew install m1ddc). Writes only — many monitors never answer reads.
+// DDC writes go through m1ddc, bundled in Contents/Helpers. Writes only — many monitors never answer reads.
 
 // MARK: - Sun
 
@@ -78,8 +78,10 @@ enum DuskIcon {
 // MARK: - DDC (via m1ddc)
 
 enum DDC {
-    static let tool = ["/opt/homebrew/bin/m1ddc", "/usr/local/bin/m1ddc"]
-        .first { FileManager.default.isExecutableFile(atPath: $0) }
+    static let tool: String? = {
+        let path = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/m1ddc").path
+        return FileManager.default.isExecutableFile(atPath: path) ? path : nil
+    }()
 
     private static let queue = DispatchQueue(label: "dusk.ddc")
 
@@ -323,7 +325,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, CLLocationMa
     private func sliderItem() -> NSMenuItem {
         let view = NSView(frame: NSRect(x: 0, y: 0, width: 240, height: 30))
         let icon = NSImageView(frame: NSRect(x: 14, y: 6, width: 18, height: 18))
-        icon.image = NSImage(systemSymbolName: "sun.max", accessibilityDescription: "Brightness")
+        icon.image = DuskIcon.image(night: false)
         icon.contentTintColor = .secondaryLabelColor
         slider = NSSlider(value: 50, minValue: 0, maxValue: 100, target: self, action: #selector(sliderMoved))
         slider.frame = NSRect(x: 38, y: 4, width: 150, height: 22)
@@ -368,7 +370,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, CLLocationMa
         scheduleLine.title = "Sunrise \(fmt.string(from: s.rise)) · Sunset \(fmt.string(from: s.set))\(source)"
 
         if DDC.tool == nil {
-            warningLine.title = "m1ddc not found: brew install m1ddc"
+            warningLine.title = "m1ddc helper missing: reinstall Dusk"
             warningLine.isHidden = false
         } else if lastApplied != nil && displayNames.isEmpty {
             warningLine.title = "No external display found"

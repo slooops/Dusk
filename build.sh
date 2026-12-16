@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build Dusk.app — self-contained, ad-hoc signed. Needs the Xcode Command Line Tools (full Xcode for the icon).
-# Runtime dependency: m1ddc (brew install m1ddc).
+# Bundles m1ddc (vendored in Vendor/m1ddc) as a helper, so there are no runtime dependencies.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -8,7 +8,7 @@ cd "$DIR"
 
 APP="build.noindex/Dusk.app"   # .noindex keeps this copy out of Spotlight, so only the installed one shows up
 BUNDLE_ID="com.jasloop.dusk"
-VERSION="1.0"
+VERSION="1.1"
 MIN_MACOS="13.0"
 
 echo "Compiling Dusk..."
@@ -16,6 +16,13 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -target "$(uname -m)-apple-macos${MIN_MACOS}" -o "$APP/Contents/MacOS/Dusk" Dusk.swift \
   -framework AppKit -framework CoreLocation -framework ServiceManagement
+
+# --- m1ddc helper: built from the vendored source, so users don't need Homebrew ---
+echo "Compiling m1ddc helper..."
+mkdir -p "$APP/Contents/Helpers"
+clang -O2 -fmodules -target "arm64-apple-macos${MIN_MACOS}" -I Vendor/m1ddc/headers \
+  Vendor/m1ddc/sources/*.m -framework CoreDisplay -o "$APP/Contents/Helpers/m1ddc"
+cp Vendor/m1ddc/LICENSE "$APP/Contents/Resources/m1ddc-LICENSE.txt"
 
 # --- App icon: compile Dusk.icon (Icon Composer) — needs full Xcode, skipped otherwise ---
 ICON_KEY=""
@@ -69,6 +76,7 @@ PLIST
 
 echo "Signing (ad-hoc)..."
 xattr -cr "$APP"
+codesign --force --sign - "$APP/Contents/Helpers/m1ddc"   # nested code is signed before the app
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP" && echo "  signature valid"
 

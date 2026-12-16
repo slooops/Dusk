@@ -17,10 +17,9 @@ A tiny macOS menu bar app that dims your external monitor after sunset. No Elect
 
 ## Install
 
-Dusk talks to your monitor through [m1ddc](https://github.com/waydabber/m1ddc), so install that first:
+Download it from [slooops.com/dusk](https://slooops.com/dusk/), or build it yourself:
 
 ```bash
-brew install m1ddc
 git clone https://github.com/slooops/Dusk.git
 cd Dusk
 ./build.sh
@@ -31,7 +30,7 @@ On first launch, allow location access so Dusk can work out sunrise and sunset. 
 
 ## How it works
 
-Every minute Dusk works out whether it's day or night from your approximate location (using the standard sunrise equation), and when that changes it sends the new brightness to every external display with `m1ddc display <uuid> set luminance <n>`.
+Every minute Dusk works out whether it's day or night from your approximate location (using the standard sunrise equation), and when that changes it sends the new brightness to every external display with `m1ddc display <uuid> set luminance <n>`. [m1ddc](https://github.com/waydabber/m1ddc) (MIT) is vendored in `Vendor/m1ddc` and built into the app as a helper, so there's nothing extra to install.
 
 Dusk only writes brightness, never reads it back, because many monitors don't answer DDC reads even though they accept writes.
 
@@ -52,11 +51,10 @@ macOS Night Shift already applies to external displays, so Dusk doesn't touch co
 
 - macOS 13+ (Ventura or later)
 - Apple Silicon
-- [m1ddc](https://github.com/waydabber/m1ddc)
 
 ## Building
 
-Just run `./build.sh`. It compiles a single Swift file with `swiftc` — no Xcode project needed. The app icon is an Icon Composer file (`Dusk.icon`) and is only built in when full Xcode is installed.
+Just run `./build.sh`. It compiles a single Swift file with `swiftc`, plus the m1ddc helper with `clang` — no Xcode project needed. The app icon is an Icon Composer file (`Dusk.icon`) and is only built in when full Xcode is installed.
 
 ## License
 
