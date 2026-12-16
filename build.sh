@@ -8,7 +8,7 @@ cd "$DIR"
 
 APP="build.noindex/Dusk.app"   # .noindex keeps this copy out of Spotlight, so only the installed one shows up
 BUNDLE_ID="com.jasloop.dusk"
-VERSION="1.1"
+VERSION="1.2"
 MIN_MACOS="13.0"
 
 echo "Compiling Dusk..."

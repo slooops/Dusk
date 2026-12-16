@@ -354,7 +354,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, CLLocationMa
         fmt.dateStyle = .none
 
         let level = desiredLevel() ?? lastApplied
-        if let level { slider.integerValue = level }
+        // Leave the knob alone mid-drag: DDC writes finish while the user is still dragging,
+        // and resetting it to the last value sent would snap it back under their finger.
+        if let level, NSEvent.pressedMouseButtons == 0 { slider.integerValue = level }
         sliderLabel.stringValue = "\(slider.integerValue)%"
 
         if manualLevel != nil, let until = manualUntil {
